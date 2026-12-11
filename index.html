@@ -3,1015 +3,768 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#030914">
-<title>آخر ذاكرة | LAST MEMORY</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#050a10">
+<title>LAST MEMORY | آخر ذاكرة</title>
 
 <style>
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  overflow:hidden;background:#050a10;color:white;
+  font-family:Arial,sans-serif;touch-action:none;
+  user-select:none;-webkit-user-select:none
+}
+#game{position:fixed;inset:0}
+canvas{display:block;width:100%;height:100%}
+
+#top{
+ position:fixed;top:9px;left:12px;right:12px;
+ display:flex;justify-content:space-between;align-items:center;
+ z-index:5;pointer-events:none;gap:7px
+}
+.panel{
+ background:#07131bd9;border:1px solid #52708055;
+ border-radius:8px;padding:7px 10px;
+ font-size:10px;color:#d8e8ef
+}
+#logo{color:#9bd9e9;letter-spacing:1.5px;font-weight:bold}
+
+#story{
+ position:fixed;top:48px;left:50%;transform:translateX(-50%);
+ width:min(60%,380px);text-align:center;
+ background:#07131bc9;border:1px solid #52708044;
+ border-radius:8px;padding:7px 10px;
+ font-size:11px;line-height:1.6;z-index:5;
+ pointer-events:none
 }
 
-body {
-  overflow: hidden;
-  background: #030914;
-  color: white;
-  font-family: Arial, sans-serif;
-  touch-action: none;
-  user-select: none;
+#hint{
+ position:fixed;bottom:18px;left:50%;
+ transform:translateX(-50%);
+ background:#07131bd9;border:1px solid #6aa2ad55;
+ padding:7px 12px;border-radius:8px;
+ font-size:10px;white-space:nowrap;z-index:6;
+ pointer-events:none
 }
 
-#game {
-  position: fixed;
-  inset: 0;
+#joystick{
+ position:fixed;bottom:25px;left:24px;
+ width:118px;height:118px;border-radius:50%;
+ background:#b5dce51a;border:1px solid #c7e5ef66;
+ z-index:10;touch-action:none
 }
-
-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
+#stick{
+ position:absolute;width:48px;height:48px;
+ left:34px;top:34px;border-radius:50%;
+ background:#b9e4ef66;border:1px solid #d5f5ff99;
+ box-shadow:0 0 15px #72c9e633
 }
-
-#top {
-  position: fixed;
-  top: 12px;
-  left: 15px;
-  right: 15px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  z-index: 5;
-  pointer-events: none;
+#lookHint{
+ position:fixed;bottom:24px;right:18px;
+ color:#d9e9ee88;font-size:10px;
+ pointer-events:none;z-index:4
 }
-
-.panel {
-  background: #071522dd;
-  border: 1px solid #286a87;
-  border-radius: 12px;
-  padding: 10px 14px;
-  font-size: 13px;
-  box-shadow: 0 0 15px #00baff22;
+#action,#music{
+ position:fixed;z-index:12;
+ border:1px solid #9bc8d477;
+ color:white;background:#102633d9;
+ border-radius:50%;width:58px;height:58px;
+ font-size:12px;touch-action:none
 }
+#action{right:25px;bottom:90px}
+#music{right:25px;bottom:23px;width:43px;height:43px;font-size:16px}
+button{cursor:pointer}
 
-#logo {
-  color: #8beaff;
-  letter-spacing: 2px;
-  font-weight: bold;
+#startScreen,#endScreen{
+ position:fixed;inset:0;z-index:20;
+ display:flex;align-items:center;justify-content:center;
+ text-align:center;padding:20px;
+ background:radial-gradient(ellipse at center,#193342,#050a10 75%)
 }
-
-#story {
-  position: fixed;
-  top: 75px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(90%, 430px);
-  padding: 12px 15px;
-  text-align: center;
-  background: #071522df;
-  border: 1px solid #27647a;
-  border-radius: 12px;
-  z-index: 5;
-  font-size: 14px;
-  line-height: 1.8;
-  pointer-events: none;
+.content{max-width:400px}
+h1{
+ font-size:clamp(32px,7vw,48px);
+ color:#b1e8f5;text-shadow:0 0 22px #3c9cb8;
+ margin-bottom:8px
 }
-
-#interactionHint {
-  position: fixed;
-  bottom: 135px;
-  left: 50%;
-  transform: translateX(-50%);
-  color: #a5edff;
-  background: #061725dd;
-  padding: 9px 15px;
-  border-radius: 10px;
-  font-size: 12px;
-  white-space: nowrap;
-  z-index: 5;
-  pointer-events: none;
+.subtitle{font-size:13px;line-height:1.9;color:#c2d3dc;margin-bottom:20px}
+.mainBtn{
+ padding:12px 30px;border-radius:8px;
+ border:1px solid #8bd5e7;background:#174d60;
+ color:white;font-size:14px
 }
-
-#controls {
-  position: fixed;
-  bottom: 15px;
-  left: 15px;
-  right: 15px;
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  z-index: 10;
-  pointer-events: none;
+#endScreen{display:none}
+#endText{font-size:13px;line-height:2;margin:15px 0}
+#rotateScreen{
+ display:none;position:fixed;inset:0;z-index:30;
+ background:#050a10;align-items:center;justify-content:center;
+ text-align:center;padding:20px
 }
-
-.pad {
-  display: grid;
-  grid-template-columns: repeat(3, 52px);
-  grid-template-rows: repeat(2, 52px);
-  gap: 5px;
-  direction: ltr;
-  pointer-events: auto;
+@media(orientation:portrait){
+ body.playing #rotateScreen{display:flex}
 }
-
-.ctrl, #action {
-  border: 1px solid #4ba9c7;
-  background: #08243bdd;
-  color: white;
-  border-radius: 13px;
-  font-size: 22px;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.ctrl {
-  width: 52px;
-  height: 52px;
-}
-
-.ctrl:active, #action:active {
-  background: #087b9e;
-}
-
-#up { grid-column: 2; grid-row: 1; }
-#left { grid-column: 1; grid-row: 2; }
-#down { grid-column: 2; grid-row: 2; }
-#right { grid-column: 3; grid-row: 2; }
-
-#action {
-  padding: 17px 22px;
-  font-size: 15px;
-  min-width: 105px;
-  pointer-events: auto;
-}
-
-#startScreen, #endScreen {
-  position: fixed;
-  inset: 0;
-  z-index: 20;
-  background: radial-gradient(circle, #10364b, #030812 75%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 25px;
-}
-
-.screenContent {
-  max-width: 430px;
-}
-
-h1 {
-  font-size: clamp(34px, 8vw, 60px);
-  color: #8beaff;
-  text-shadow: 0 0 25px #00aaff;
-  margin-bottom: 12px;
-}
-
-.subtitle {
-  color: #b5d6e6;
-  line-height: 2;
-  margin-bottom: 25px;
-}
-
-.mainBtn {
-  border: 1px solid #70e5ff;
-  background: linear-gradient(100deg, #087da4, #15aeca);
-  padding: 15px 35px;
-  border-radius: 12px;
-  color: white;
-  font-size: 17px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-#endScreen {
-  display: none;
-}
-
-#endText {
-  line-height: 2;
-  margin: 20px 0;
-}
-
-#rotateScreen {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 30;
-  background: #030914;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 25px;
-}
-
-.rotateIcon {
-  font-size: 65px;
-  margin-bottom: 20px;
-  animation: rotatePhone 2s infinite ease-in-out;
-}
-
-@keyframes rotatePhone {
-  0%, 100% { transform: rotate(0deg); }
-  50% { transform: rotate(90deg); }
-}
-
-@media (orientation: landscape) {
-  #story {
-    top: 65px;
-    width: 55%;
-    font-size: 13px;
-    padding: 8px;
-  }
-
-  #interactionHint {
-    bottom: 80px;
-  }
-
-  #controls {
-    bottom: 10px;
-  }
-
-  .ctrl {
-    width: 48px;
-    height: 48px;
-  }
-
-  .pad {
-    grid-template-columns: repeat(3, 48px);
-    grid-template-rows: repeat(2, 48px);
-  }
-
-  #action {
-    margin-right: 10px;
-  }
-
-  #startScreen h1 {
-    font-size: 42px;
-  }
-
-  #startScreen .subtitle {
-    margin-bottom: 12px;
-    line-height: 1.6;
-  }
-}
-
-@media (orientation: portrait) {
-  body.playing #rotateScreen {
-    display: flex;
-  }
+@media(orientation:landscape){
+ #joystick{width:105px;height:105px;bottom:15px;left:18px}
+ #stick{left:29px;top:29px}
+ #action{bottom:72px;right:20px}
+ #music{bottom:15px;right:27px}
+ #hint{bottom:12px}
 }
 </style>
 </head>
 
 <body>
-
 <div id="game"></div>
 
 <div id="top">
-  <div class="panel" id="logo">LAST MEMORY</div>
-  <div class="panel" id="stageInfo">السلسلة الأولى</div>
-  <div class="panel" id="memoryInfo">الذكريات: 0 / 3</div>
+ <div class="panel" id="logo">LAST MEMORY</div>
+ <div class="panel" id="stageInfo">الاستيقاظ</div>
+ <div class="panel" id="memoryInfo">الذكريات 0/3</div>
 </div>
 
-<div id="story">
-  استيقظت في مكان مجهول... ولا تتذكر شيئاً.
-</div>
+<div id="story">استيقظت في مكان مجهول... ولا تتذكر شيئاً.</div>
+<div id="hint">ابحث عن الذكريات</div>
 
-<div id="interactionHint">
-  استكشف المكان وابحث عن الذكريات
-</div>
-
-<div id="controls">
-  <div class="pad">
-    <button class="ctrl" id="up">▲</button>
-    <button class="ctrl" id="left">◀</button>
-    <button class="ctrl" id="down">▼</button>
-    <button class="ctrl" id="right">▶</button>
-  </div>
-  <button id="action">تفاعل ✦</button>
-</div>
+<div id="joystick"><div id="stick"></div></div>
+<div id="lookHint">اسحب هنا لتحريك الكاميرا</div>
+<button id="action">تفاعل</button>
+<button id="music" title="الموسيقى">♫</button>
 
 <div id="startScreen">
-  <div class="screenContent">
-    <h1>آخر ذاكرة</h1>
-    <p class="subtitle">
-      LAST MEMORY<br>
-      عالم غامض ينتظر أن تكتشف أسراره.<br>
-      هل أنت مستعد لاستعادة ذاكرتك؟
-    </p>
-    <button class="mainBtn" id="startBtn">ابدأ المغامرة</button>
-  </div>
+ <div class="content">
+  <h1>آخر ذاكرة</h1>
+  <p class="subtitle">
+   LAST MEMORY<br>
+   لا تعرف أين أنت... ولا تتذكر ماضيك.<br>
+   هناك شيء يراقبك في هذا المكان.
+  </p>
+  <button class="mainBtn" id="startBtn">ابدأ المغامرة</button>
+ </div>
 </div>
 
 <div id="endScreen">
-  <div class="screenContent">
-    <h1 id="endTitle">اكتملت الحلقة</h1>
-    <p id="endText"></p>
-    <button class="mainBtn" id="nextBtn">المرحلة التالية</button>
-  </div>
+ <div class="content">
+  <h1 id="endTitle">اكتملت الحلقة</h1>
+  <p id="endText"></p>
+  <button class="mainBtn" id="nextBtn">الحلقة التالية</button>
+ </div>
 </div>
 
 <div id="rotateScreen">
-  <div>
-    <div class="rotateIcon">📱</div>
-    <h2 style="color:#8beaff;margin-bottom:15px">أدر هاتفك</h2>
-    <p style="line-height:2;color:#b5d6e6">
-      لعبة آخر ذاكرة مصممة للعب بالعرض.<br>
-      أدر هاتفك إلى الوضع الأفقي للمتابعة.
-    </p>
-  </div>
+ <div>
+  <div style="font-size:50px;margin-bottom:15px">📱</div>
+  <h2 style="color:#b1e8f5;margin-bottom:10px">أدر هاتفك</h2>
+  <p style="font-size:13px;line-height:2;color:#c2d3dc">
+   هذه المغامرة مصممة للوضع الأفقي.
+  </p>
+ </div>
 </div>
-
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
-  }
-}
-</script>
 
 <script type="module">
 import * as THREE from
 "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+import {GLTFLoader} from
+"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
 
-/* ==========================
-   1. إعداد اللعبة
-========================== */
+/* إعداد المشهد */
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x071019);
+scene.fog=new THREE.FogExp2(0x071019,0.009);
 
-const scene = new THREE.Scene();
-
-scene.background = new THREE.Color(0x050c18);
-scene.fog = new THREE.FogExp2(0x071322, 0.035);
-
-const camera = new THREE.PerspectiveCamera(
-  65,
-  window.innerWidth / window.innerHeight,
-  0.1,
-  150
+const camera=new THREE.PerspectiveCamera(
+ 65,innerWidth/innerHeight,0.1,250
 );
 
-const renderer = new THREE.WebGLRenderer({
-  antialias: true,
-  powerPreference: "high-performance"
+const renderer=new THREE.WebGLRenderer({
+ antialias:true,powerPreference:"high-performance"
 });
-
-renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.2;
-
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
 document.getElementById("game").appendChild(renderer.domElement);
 
-/* ==========================
-   2. الإضاءة
-========================== */
+/* الإضاءة */
+scene.add(new THREE.HemisphereLight(0x9bbbd0,0x172018,1.25));
 
-scene.add(
-  new THREE.HemisphereLight(0x9acfff, 0x101321, 1.5)
-);
-
-const moon = new THREE.DirectionalLight(0x80caff, 2);
-moon.position.set(-5, 12, 6);
-moon.castShadow = true;
+const moon=new THREE.DirectionalLight(0x9bbbd0,1.7);
+moon.position.set(-25,35,20);
+moon.castShadow=true;
+moon.shadow.mapSize.set(1024,1024);
 scene.add(moon);
 
-const centralLight = new THREE.PointLight(
-  0x0077ff, 20, 35
-);
-centralLight.position.set(0, 4, -5);
-scene.add(centralLight);
+const blueLight=new THREE.PointLight(0x1c6b9b,18,65);
+blueLight.position.set(0,8,-20);
+scene.add(blueLight);
 
-/* ==========================
-   3. مجموعات العالم
-========================== */
-
-const world = new THREE.Group();
+/* العالم */
+const world=new THREE.Group();
 scene.add(world);
 
-const player = new THREE.Group();
+const player=new THREE.Group();
 scene.add(player);
 
-const bodyMaterial = new THREE.MeshStandardMaterial({
-  color: 0x182b42,
-  roughness: 0.45,
-  emissive: 0x061426
-});
+let playerModel=null;
+let mixer=null;
+let idleAction=null;
+let walkAction=null;
+let runAction=null;
+let currentAction=null;
+let modelLoaded=false;
 
-const body = new THREE.Mesh(
-  new THREE.CapsuleGeometry(0.35, 0.7, 4, 8),
-  bodyMaterial
+const loader=new GLTFLoader();
+
+/* شخصية بديلة عند فشل تحميل النموذج */
+function createFallbackHuman(){
+ const group=new THREE.Group();
+
+ const cloth=new THREE.MeshStandardMaterial({color:0x202b35,roughness:.9});
+ const skin=new THREE.MeshStandardMaterial({color:0xb28a70});
+ const dark=new THREE.MeshStandardMaterial({color:0x111820});
+
+ function part(geo,mat,x,y,z){
+  const m=new THREE.Mesh(geo,mat);
+  m.position.set(x,y,z);
+  m.castShadow=true;
+  group.add(m);
+  return m;
+ }
+
+ part(new THREE.CapsuleGeometry(.34,.62,5,10),cloth,0,1.05,0);
+ part(new THREE.SphereGeometry(.24,20,16),skin,0,1.77,0);
+ part(new THREE.SphereGeometry(.245,16,12),dark,0,1.86,-.025);
+
+ const armGeo=new THREE.CapsuleGeometry(.105,.55,4,8);
+ part(armGeo,cloth,-.42,1.12,0);
+ part(armGeo,cloth,.42,1.12,0);
+
+ const legGeo=new THREE.CapsuleGeometry(.13,.6,4,8);
+ part(legGeo,dark,-.17,.43,0);
+ part(legGeo,dark,.17,.43,0);
+
+ return group;
+}
+
+const fallback=createFallbackHuman();
+player.add(fallback);
+
+/* تحميل شخصية بشرية متحركة */
+loader.load(
+ "https://threejs.org/examples/models/gltf/Soldier.glb",
+ gltf=>{
+  if(player.children.includes(fallback))player.remove(fallback);
+
+  playerModel=gltf.scene;
+  playerModel.scale.setScalar(1);
+  playerModel.traverse(obj=>{
+   if(obj.isMesh){
+    obj.castShadow=true;
+    obj.receiveShadow=true;
+   }
+  });
+  player.add(playerModel);
+
+  mixer=new THREE.AnimationMixer(playerModel);
+  const clips=gltf.animations;
+
+  const findClip=name=>clips.find(c=>c.name.toLowerCase().includes(name));
+
+  const idle=findClip("idle");
+  const walk=findClip("walk");
+  const run=findClip("run");
+
+  if(idle)idleAction=mixer.clipAction(idle);
+  if(walk)walkAction=mixer.clipAction(walk);
+  if(run)runAction=mixer.clipAction(run);
+
+  currentAction=idleAction;
+  if(currentAction)currentAction.play();
+  modelLoaded=true;
+ },
+ undefined,
+ error=>{
+  console.warn("تعذر تحميل نموذج الشخصية، سيتم استخدام الشخصية البديلة.",error);
+ }
 );
 
-body.position.y = 0.75;
-body.castShadow = true;
-player.add(body);
+function setAnimation(type){
+ let next=idleAction;
+ if(type==="walk")next=walkAction||idleAction;
+ if(type==="run")next=runAction||walkAction||idleAction;
 
-const head = new THREE.Mesh(
-  new THREE.SphereGeometry(0.25, 16, 16),
-  new THREE.MeshStandardMaterial({
-    color: 0x7bdcff,
-    emissive: 0x124c70
-  })
-);
+ if(!next||next===currentAction)return;
 
-head.position.y = 1.45;
-player.add(head);
+ if(currentAction)currentAction.fadeOut(.2);
+ next.reset().fadeIn(.2).play();
+ currentAction=next;
+}
 
-/* ==========================
-   4. بيانات الحلقات
-========================== */
+/* أرض العالم */
+function box(x,y,z,sx,sy,sz,color){
+ const mesh=new THREE.Mesh(
+  new THREE.BoxGeometry(sx,sy,sz),
+  new THREE.MeshStandardMaterial({color,roughness:.95})
+ );
+ mesh.position.set(x,y,z);
+ mesh.castShadow=true;
+ mesh.receiveShadow=true;
+ world.add(mesh);
+ return mesh;
+}
 
-const stages = [
-  {
-    name: "السلسلة الأولى | الاستيقاظ",
-    episode: "الحلقة 1: الغرفة المنسية",
-    story: "استيقظت في مكان غريب. ثلاث ذكريات تنتظرك.",
-    end: "وجدت أول أجزاء ماضيك. لكن من وضعك هنا؟",
-    crystals: [[-5,-3],[5,-2],[0,5]],
-    color: 0x22c9ff
-  },
+function createTree(x,z,scale=1){
+ const trunk=new THREE.Mesh(
+  new THREE.CylinderGeometry(.18*scale,.3*scale,3*scale,7),
+  new THREE.MeshStandardMaterial({color:0x30251c})
+ );
+ trunk.position.set(x,1.5*scale,z);
+ trunk.castShadow=true;
+ world.add(trunk);
 
-  {
-    name: "السلسلة الأولى | الاستيقاظ",
-    episode: "الحلقة 2: الممر الصامت",
-    story: "تسمع صوتاً بعيداً يناديك باسم لا تتذكره.",
-    end: "الصوت يعرفك... لكنه لا يريد إخبارك بالحقيقة.",
-    crystals: [[-6,4],[4,3],[0,-5]],
-    color: 0xb78aff
-  },
+ const leaves=new THREE.Mesh(
+  new THREE.ConeGeometry(1.35*scale,4.5*scale,7),
+  new THREE.MeshStandardMaterial({color:0x172d25,roughness:1})
+ );
+ leaves.position.set(x,4*scale,z);
+ leaves.castShadow=true;
+ world.add(leaves);
+}
 
-  {
-    name: "السلسلة الأولى | الاستيقاظ",
-    episode: "الحلقة 3: البلورة الأولى",
-    story: "الذكريات أصبحت أوضح. هل ما تراه حقيقي؟",
-    end: "اكتشفت أن إحدى ذكرياتك ليست كما تبدو.",
-    crystals: [[-4,5],[6,-4],[-5,-5]],
-    color: 0xffc46b
-  }
+function createRuin(x,z){
+ box(x,2,z,7,4,1,0x263039);
+ box(x-3,2,z+3,1,4,6,0x303b40);
+ box(x+3,2,z+3,1,4,6,0x303b40);
+ box(x,3.8,z+3,7,.5,6,0x222d34);
+}
+
+const stages=[
+ {
+  name:"السلسلة الأولى | الاستيقاظ",
+  episode:"الحلقة 1: الغرفة المنسية",
+  story:"استيقظت في غابة غريبة. ابحث عن الذكريات الثلاث.",
+  end:"لقد وجدت أجزاء من ماضيك. لكن هناك من يعرف حقيقتك.",
+  crystals:[[-12,-10],[13,-17],[3,12]],
+  color:0x43d8ff
+ },
+ {
+  name:"السلسلة الأولى | الاستيقاظ",
+  episode:"الحلقة 2: الممر الصامت",
+  story:"وصلت إلى أطلال قديمة. الصوت يقترب منك.",
+  end:"وجدت رسالة تحمل اسمك... من كتبها؟",
+  crystals:[[-18,8],[16,-5],[-4,-23]],
+  color:0xb28aff
+ },
+ {
+  name:"السلسلة الأولى | الاستيقاظ",
+  episode:"الحلقة 3: البلورة الأولى",
+  story:"كل ذكرى تكشف جزءاً من الحقيقة.",
+  end:"إحدى ذكرياتك كانت مزيفة. القصة بدأت للتو.",
+  crystals:[[12,18],[-20,-15],[5,-30]],
+  color:0xffc66d
+ }
 ];
 
-let stageIndex = 0;
-let collected = 0;
-let crystals = [];
-let portalDoor;
-let portalRing;
-let started = false;
-let finished = false;
+let stageIndex=0;
+let crystals=[];
+let collected=0;
+let portal=null;
+let portalRing=null;
+let started=false;
+let finished=false;
 
-/* ==========================
-   5. واجهة اللعبة
-========================== */
+/* إنشاء عالم واسع */
+function createWorld(){
+ world.clear();
+ crystals=[];
 
-const stageInfo = document.getElementById("stageInfo");
-const memoryInfo = document.getElementById("memoryInfo");
-const story = document.getElementById("story");
-const hint = document.getElementById("interactionHint");
+ const ground=new THREE.Mesh(
+  new THREE.PlaneGeometry(130,130),
+  new THREE.MeshStandardMaterial({color:0x17231e,roughness:1})
+ );
+ ground.rotation.x=-Math.PI/2;
+ ground.receiveShadow=true;
+ world.add(ground);
 
-function showStory(text) {
-  story.textContent = text;
+ // طريق حجري
+ for(let i=0;i<16;i++){
+  box(0,.025,30-i*4,5,.08,3,0x333a39);
+ }
+
+ // أشجار على جانبي الطريق
+ for(let i=0;i<100;i++){
+  const side=Math.random()<.5?-1:1;
+  const x=side*(8+Math.random()*28);
+  const z=35-Math.random()*95;
+  createTree(x,z,.75+Math.random()*.65);
+ }
+
+ // أطلال
+ createRuin(-17,-15);
+ createRuin(19,-36);
+
+ // صخور
+ for(let i=0;i<35;i++){
+  const rock=new THREE.Mesh(
+   new THREE.DodecahedronGeometry(.5+Math.random()*1.2,0),
+   new THREE.MeshStandardMaterial({color:0x353d3d,roughness:1})
+  );
+  rock.position.set(
+   (Math.random()-.5)*90,.3,
+   (Math.random()-.5)*100
+  );
+  rock.rotation.set(Math.random(),Math.random(),Math.random());
+  rock.castShadow=true;
+  world.add(rock);
+ }
+
+ // باب النهاية
+ portal=new THREE.Mesh(
+  new THREE.BoxGeometry(3,4.5,.7),
+  new THREE.MeshStandardMaterial({
+   color:0x102d3b,emissive:0x073c50,emissiveIntensity:.5
+  })
+ );
+ portal.position.set(0,2.25,-42);
+ world.add(portal);
+
+ portalRing=new THREE.Mesh(
+  new THREE.TorusGeometry(2, .12,12,40),
+  new THREE.MeshStandardMaterial({
+   color:0x62dfff,emissive:0x087ca9,emissiveIntensity:1.2
+  })
+ );
+ portalRing.position.set(0,2.3,-41.5);
+ world.add(portalRing);
+
+ const config=stages[stageIndex];
+
+ config.crystals.forEach((pos,index)=>{
+  const crystal=new THREE.Mesh(
+   new THREE.OctahedronGeometry(.8),
+   new THREE.MeshStandardMaterial({
+    color:config.color,emissive:config.color,
+    emissiveIntensity:1.8,metalness:.3,roughness:.2
+   })
+  );
+  crystal.position.set(pos[0],1.5,pos[1]);
+  crystal.userData.index=index;
+  crystal.userData.collected=false;
+
+  const light=new THREE.PointLight(config.color,3,6);
+  crystal.add(light);
+  world.add(crystal);
+  crystals.push(crystal);
+ });
 }
 
-/* ==========================
-   6. أدوات إنشاء العالم
-========================== */
+/* تحميل المرحلة */
+function loadStage(){
+ collected=0;
+ finished=false;
+ createWorld();
+ player.position.set(0,0,35);
+ cameraYaw=0;
+ cameraPitch=.16;
 
-function makeBox(x,y,z,sx,sy,sz,color) {
-
-  const mesh = new THREE.Mesh(
-    new THREE.BoxGeometry(sx,sy,sz),
-    new THREE.MeshStandardMaterial({
-      color,
-      roughness: 0.8
-    })
-  );
-
-  mesh.position.set(x,y,z);
-  mesh.castShadow = true;
-  mesh.receiveShadow = true;
-
-  world.add(mesh);
-  return mesh;
+ document.getElementById("stageInfo").textContent=stages[stageIndex].episode;
+ document.getElementById("memoryInfo").textContent="الذكريات 0/3";
+ document.getElementById("story").textContent=stages[stageIndex].story;
+ document.getElementById("hint").textContent="استكشف المكان وابحث عن الذكريات";
 }
 
-/* ==========================
-   7. إنشاء البيئة
-========================== */
+/* عصا التحكم */
+const joystick=document.getElementById("joystick");
+const stick=document.getElementById("stick");
 
-function createWorld() {
+let joyX=0,joyY=0;
+let joyPointer=null;
 
-  world.clear();
-  crystals = [];
-
-  const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(24,24),
-    new THREE.MeshStandardMaterial({
-      color: 0x152536,
-      roughness: 0.95
-    })
-  );
-
-  floor.rotation.x = -Math.PI/2;
-  floor.receiveShadow = true;
-  world.add(floor);
-
-  // الجدران
-
-  makeBox(0,2,-12,24,4,0.7,0x152d43);
-  makeBox(0,2,12,24,4,0.7,0x152d43);
-  makeBox(-12,2,0,0.7,4,24,0x152d43);
-  makeBox(12,2,0,0.7,4,24,0x152d43);
-
-  // الأعمدة
-
-  for(let i=0;i<8;i++) {
-
-    const x = i%2===0 ? -8 : 8;
-    const z = -8 + Math.floor(i/2)*5;
-
-    makeBox(
-      x,1.6,z,
-      0.8,3.2,0.8,
-      0x263e56
-    );
-  }
-
-  // الباب
-
-  portalDoor = new THREE.Mesh(
-    new THREE.BoxGeometry(2.5,3.5,0.5),
-    new THREE.MeshStandardMaterial({
-      color: 0x102a40,
-      emissive: 0x063d5b,
-      emissiveIntensity: 0.5
-    })
-  );
-
-  portalDoor.position.set(0,1.75,-10.8);
-  world.add(portalDoor);
-
-  portalRing = new THREE.Mesh(
-    new THREE.TorusGeometry(1.5,0.09,12,40),
-    new THREE.MeshStandardMaterial({
-      color: 0x3bdfff,
-      emissive: 0x087ca9,
-      emissiveIntensity: 1
-    })
-  );
-
-  portalRing.position.set(0,2,-10.4);
-  world.add(portalRing);
-
-  // البلورات
-
-  const config = stages[stageIndex];
-
-  config.crystals.forEach((position,index)=>{
-
-    const crystal = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.65),
-      new THREE.MeshStandardMaterial({
-        color: config.color,
-        emissive: config.color,
-        emissiveIntensity: 1.5,
-        metalness: 0.4,
-        roughness: 0.25
-      })
-    );
-
-    crystal.position.set(position[0],1.2,position[1]);
-    crystal.userData.collected = false;
-    crystal.userData.index = index;
-
-    const glow = new THREE.PointLight(
-      config.color, 4, 5
-    );
-
-    crystal.add(glow);
-    world.add(crystal);
-
-    crystals.push(crystal);
-
-    const pedestal = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.8,1,0.5,8),
-      new THREE.MeshStandardMaterial({
-        color: 0x263e56
-      })
-    );
-
-    pedestal.position.set(position[0],0.25,position[1]);
-    world.add(pedestal);
-  });
-
-  // زخارف مضيئة
-
-  for(let i=0;i<22;i++) {
-
-    const star = new THREE.Mesh(
-      new THREE.SphereGeometry(0.045,8,8),
-      new THREE.MeshBasicMaterial({
-        color: 0x8beaff
-      })
-    );
-
-    star.position.set(
-      (Math.random()-0.5)*21,
-      Math.random()*3+0.5,
-      (Math.random()-0.5)*21
-    );
-
-    world.add(star);
-  }
+function updateStick(e){
+ const rect=joystick.getBoundingClientRect();
+ let x=e.clientX-(rect.left+rect.width/2);
+ let y=e.clientY-(rect.top+rect.height/2);
+ const max=rect.width*.34;
+ const len=Math.hypot(x,y);
+ if(len>max){x=x/len*max;y=y/len*max}
+ joyX=x/max;
+ joyY=y/max;
+ stick.style.transform=`translate(${x}px,${y}px)`;
 }
 
-/* ==========================
-   8. تحميل الحلقة
-========================== */
-
-function loadStage() {
-
-  collected = 0;
-  finished = false;
-
-  createWorld();
-
-  player.position.set(0,0,7);
-  player.rotation.y = 0;
-
-  stageInfo.textContent = stages[stageIndex].name;
-  memoryInfo.textContent = "الذكريات: 0 / 3";
-
-  showStory(stages[stageIndex].story);
-
-  hint.textContent = "ابحث عن الذكريات الثلاث";
+joystick.addEventListener("pointerdown",e=>{
+ e.preventDefault();
+ joyPointer=e.pointerId;
+ joystick.setPointerCapture(e.pointerId);
+ updateStick(e);
+});
+joystick.addEventListener("pointermove",e=>{
+ if(e.pointerId===joyPointer)updateStick(e);
+});
+function releaseJoy(e){
+ if(e.pointerId!==joyPointer)return;
+ joyPointer=null;joyX=0;joyY=0;
+ stick.style.transform="translate(0,0)";
 }
+joystick.addEventListener("pointerup",releaseJoy);
+joystick.addEventListener("pointercancel",releaseJoy);
 
-/* ==========================
-   9. حركة اللاعب
-========================== */
+/* الكاميرا بالسحب */
+let cameraYaw=0;
+let cameraPitch=.16;
+let lookPointer=null;
+let lastLookX=0,lastLookY=0;
 
-const keys = {};
-const speed = 0.10;
+renderer.domElement.addEventListener("pointerdown",e=>{
+ if(e.clientX<innerWidth*.42)return;
+ lookPointer=e.pointerId;
+ lastLookX=e.clientX;
+ lastLookY=e.clientY;
+ renderer.domElement.setPointerCapture(e.pointerId);
+});
 
+renderer.domElement.addEventListener("pointermove",e=>{
+ if(e.pointerId!==lookPointer)return;
+ const dx=e.clientX-lastLookX;
+ const dy=e.clientY-lastLookY;
+ lastLookX=e.clientX;
+ lastLookY=e.clientY;
+ cameraYaw-=dx*.006;
+ cameraPitch=THREE.MathUtils.clamp(cameraPitch+dy*.003,-.05,.55);
+});
+
+function releaseLook(e){
+ if(e.pointerId===lookPointer)lookPointer=null;
+}
+renderer.domElement.addEventListener("pointerup",releaseLook);
+renderer.domElement.addEventListener("pointercancel",releaseLook);
+
+/* تحكم لوحة المفاتيح */
+const keys={};
 window.addEventListener("keydown",e=>{
+ keys[e.key.toLowerCase()]=true;
+ if(e.key.toLowerCase()==="e")interact();
+});
+window.addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
 
-  keys[e.key.toLowerCase()] = true;
+/* حركة اللاعب */
+const clock=new THREE.Clock();
 
-  if(
-    e.key.toLowerCase()==="e" ||
-    e.key==="Enter"
-  ) {
-    interact();
+function movePlayer(delta){
+ let x=joyX;
+ let y=joyY;
+
+ if(keys.w||keys.arrowup)y=-1;
+ if(keys.s||keys.arrowdown)y=1;
+ if(keys.a||keys.arrowleft)x=-1;
+ if(keys.d||keys.arrowright)x=1;
+
+ const moving=Math.abs(x)+Math.abs(y)>.15;
+
+ if(!moving){
+  setAnimation("idle");
+  return;
+ }
+
+ const length=Math.hypot(x,y);
+ x/=length;y/=length;
+
+ const dx=x*Math.cos(cameraYaw)-y*Math.sin(cameraYaw);
+ const dz=-x*Math.sin(cameraYaw)-y*Math.cos(cameraYaw);
+
+ const run=keys.shift;
+ const speed=run?8:4.5;
+
+ player.position.x+=dx*speed*delta;
+ player.position.z+=dz*speed*delta;
+
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-52,52);
+ player.position.z=THREE.MathUtils.clamp(player.position.z,-55,55);
+
+ player.rotation.y=Math.atan2(dx,dz);
+ setAnimation(run?"run":"walk");
+}
+
+/* كاميرا خلف الشخصية */
+const cameraTarget=new THREE.Vector3();
+
+function updateCamera(){
+ const distance=7;
+ const height=2.8+cameraPitch*5;
+
+ const desired=new THREE.Vector3(
+  player.position.x+Math.sin(cameraYaw)*distance,
+  player.position.y+height,
+  player.position.z+Math.cos(cameraYaw)*distance
+ );
+
+ camera.position.lerp(desired,.12);
+
+ cameraTarget.set(
+  player.position.x,
+  player.position.y+1.45,
+  player.position.z
+ );
+ camera.lookAt(cameraTarget);
+}
+
+/* جمع الذكريات وفتح الباب */
+function interact(){
+ if(!started||finished)return;
+
+ let nearest=null;
+ let minDistance=3;
+
+ for(const c of crystals){
+  if(c.userData.collected)continue;
+  const d=player.position.distanceTo(c.position);
+  if(d<minDistance){nearest=c;minDistance=d}
+ }
+
+ if(nearest){
+  nearest.userData.collected=true;
+  nearest.visible=false;
+  collected++;
+
+  document.getElementById("memoryInfo").textContent=
+   `الذكريات ${collected}/3`;
+
+  const messages=[
+   "رأيت مشهداً من طفولتك... لكن الوجه غير واضح.",
+   "سمعت صوتاً يقول: لا تثق بكل ما تتذكره.",
+   "ظهرت صورة لباب لم تره من قبل."
+  ];
+  document.getElementById("story").textContent=
+   messages[nearest.userData.index];
+
+  if(collected===3){
+   portal.material.emissive.setHex(0x00bfff);
+   portal.material.emissiveIntensity=2;
+   document.getElementById("story").textContent=
+    "جمعت الذكريات الثلاث. البوابة أصبحت مفتوحة!";
   }
+  return;
+ }
+
+ const doorDistance=player.position.distanceTo(
+  new THREE.Vector3(0,0,-42)
+ );
+
+ if(doorDistance<4){
+  if(collected===3)finishStage();
+  else document.getElementById("story").textContent=
+   "البوابة مغلقة. اجمع الذكريات الثلاث أولاً.";
+ }else{
+  document.getElementById("story").textContent=
+   "لا يوجد شيء للتفاعل معه هنا.";
+ }
+}
+
+document.getElementById("action").addEventListener("pointerdown",e=>{
+ e.preventDefault();interact();
 });
 
-window.addEventListener("keyup",e=>{
-  keys[e.key.toLowerCase()] = false;
+/* نهاية المرحلة */
+function finishStage(){
+ finished=true;
+ document.getElementById("endTitle").textContent="اكتملت الحلقة";
+ document.getElementById("endText").textContent=stages[stageIndex].end;
+ document.getElementById("nextBtn").textContent=
+  stageIndex===stages.length-1?"إعادة التجربة":"الحلقة التالية";
+ document.getElementById("endScreen").style.display="flex";
+}
+
+document.getElementById("nextBtn").addEventListener("click",()=>{
+ stageIndex=(stageIndex+1)%stages.length;
+ document.getElementById("endScreen").style.display="none";
+ loadStage();
 });
 
-function bindControl(id,key) {
+/* موسيقى غموض أصلية باستخدام Web Audio */
+let audioContext=null;
+let masterGain=null;
+let musicEnabled=false;
+let musicNodes=[];
 
-  const button = document.getElementById(id);
+function startMusic(){
+ if(!audioContext){
+  audioContext=new (window.AudioContext||window.webkitAudioContext)();
+  masterGain=audioContext.createGain();
+  masterGain.gain.value=0;
+  masterGain.connect(audioContext.destination);
 
-  button.addEventListener("pointerdown",e=>{
-    e.preventDefault();
-    keys[key] = true;
-    button.setPointerCapture(e.pointerId);
-  });
+  const filter=audioContext.createBiquadFilter();
+  filter.type="lowpass";
+  filter.frequency.value=260;
+  filter.connect(masterGain);
 
-  const release = e=>{
-    keys[key] = false;
-  };
+  const drone1=audioContext.createOscillator();
+  drone1.type="sine";
+  drone1.frequency.value=48;
+  const gain1=audioContext.createGain();
+  gain1.gain.value=.20;
+  drone1.connect(gain1);
+  gain1.connect(filter);
+  drone1.start();
 
-  button.addEventListener("pointerup",release);
-  button.addEventListener("pointercancel",release);
-  button.addEventListener("lostpointercapture",release);
+  const drone2=audioContext.createOscillator();
+  drone2.type="triangle";
+  drone2.frequency.value=53;
+  const gain2=audioContext.createGain();
+  gain2.gain.value=.09;
+  drone2.connect(gain2);
+  gain2.connect(filter);
+  drone2.start();
+
+  const lfo=audioContext.createOscillator();
+  lfo.frequency.value=.12;
+  const lfoGain=audioContext.createGain();
+  lfoGain.gain.value=80;
+  lfo.connect(lfoGain);
+  lfoGain.connect(filter.frequency);
+  lfo.start();
+
+  musicNodes=[drone1,drone2,lfo];
+ }
+
+ audioContext.resume();
+ masterGain.gain.cancelScheduledValues(audioContext.currentTime);
+ masterGain.gain.setTargetAtTime(.65,audioContext.currentTime,.8);
+ musicEnabled=true;
+ document.getElementById("music").textContent="♫";
 }
 
-bindControl("up","w");
-bindControl("down","s");
-bindControl("left","a");
-bindControl("right","d");
-
-function movePlayer() {
-
-  let x = 0;
-  let z = 0;
-
-  if(keys["w"] || keys["arrowup"]) z -= 1;
-  if(keys["s"] || keys["arrowdown"]) z += 1;
-  if(keys["a"] || keys["arrowleft"]) x -= 1;
-  if(keys["d"] || keys["arrowright"]) x += 1;
-
-  const direction = new THREE.Vector3(x,0,z);
-
-  if(direction.length()>0) {
-
-    direction.normalize();
-
-    player.position.x += direction.x*speed;
-    player.position.z += direction.z*speed;
-
-    player.position.x = THREE.MathUtils.clamp(
-      player.position.x,-10.5,10.5
-    );
-
-    player.position.z = THREE.MathUtils.clamp(
-      player.position.z,-10.5,10.5
-    );
-
-    player.rotation.y = Math.atan2(
-      direction.x,direction.z
-    );
-
-    body.position.y = 0.75 + Math.sin(
-      performance.now()*0.012
-    )*0.045;
-  }
+function stopMusic(){
+ if(!audioContext)return;
+ masterGain.gain.cancelScheduledValues(audioContext.currentTime);
+ masterGain.gain.setTargetAtTime(0,audioContext.currentTime,.3);
+ musicEnabled=false;
+ document.getElementById("music").textContent="♪";
 }
 
-/* ==========================
-   10. جمع الذكريات
-========================== */
-
-function interact() {
-
-  if(!started || finished) return;
-
-  let nearest = null;
-  let nearestDistance = 2.2;
-
-  for(const crystal of crystals) {
-
-    if(crystal.userData.collected) continue;
-
-    const distance = player.position.distanceTo(
-      crystal.position
-    );
-
-    if(distance < nearestDistance) {
-      nearestDistance = distance;
-      nearest = crystal;
-    }
-  }
-
-  if(nearest) {
-
-    nearest.userData.collected = true;
-    nearest.visible = false;
-
-    collected++;
-
-    memoryInfo.textContent =
-      `الذكريات: ${collected} / 3`;
-
-    const messages = [
-      "رأيت مشهداً من طفولتك... لكن الوجه غير واضح.",
-      "سمعت صوتاً يقول: لا تثق بكل ما تتذكره.",
-      "ظهرت أمامك صورة لباب لم تره من قبل."
-    ];
-
-    showStory(messages[nearest.userData.index]);
-
-    if(collected===3) {
-
-      showStory(
-        "جمعت الذكريات الثلاث. الباب أصبح مفتوحاً!"
-      );
-
-      portalDoor.material.emissive.setHex(0x00bfff);
-      portalDoor.material.emissiveIntensity = 2;
-
-      portalRing.material.emissive.setHex(0x00dfff);
-    }
-
-    return;
-  }
-
-  const doorDistance = player.position.distanceTo(
-    new THREE.Vector3(0,0,-10.8)
-  );
-
-  if(doorDistance<3) {
-
-    if(collected===3) {
-      finishStage();
-    } else {
-      showStory(
-        "الباب مغلق. عليك جمع الذكريات الثلاث أولاً."
-      );
-    }
-
-    return;
-  }
-
-  showStory("لا يوجد شيء للتفاعل معه هنا.");
-}
-
-document.getElementById("action").addEventListener(
-  "click",interact
-);
-
-/* ==========================
-   11. نهاية الحلقة
-========================== */
-
-function finishStage() {
-
-  finished = true;
-
-  const last = stageIndex === stages.length-1;
-
-  document.getElementById("endTitle").textContent =
-    last ? "انتهت التجربة الأولى" : "اكتملت الحلقة";
-
-  document.getElementById("endText").textContent =
-    stages[stageIndex].end;
-
-  document.getElementById("nextBtn").textContent =
-    last ? "إعادة التجربة" : "الحلقة التالية";
-
-  document.getElementById("endScreen").style.display = "flex";
-}
-
-document.getElementById("nextBtn").addEventListener(
-  "click",()=>{
-
-    if(stageIndex<stages.length-1) {
-      stageIndex++;
-    } else {
-      stageIndex=0;
-    }
-
-    loadStage();
-
-    document.getElementById("endScreen").style.display = "none";
-  }
-);
-
-/* ==========================
-   12. الكاميرا
-========================== */
-
-function updateCamera() {
-
-  const target = new THREE.Vector3(
-    player.position.x,
-    4.8,
-    player.position.z+7
-  );
-
-  camera.position.lerp(target,0.09);
-
-  camera.lookAt(
-    player.position.x,
-    1,
-    player.position.z-1
-  );
-}
-
-/* ==========================
-   13. الوضع الأفقي
-========================== */
-
-async function enableLandscape() {
-
-  try {
-
-    if(screen.orientation?.lock) {
-      await screen.orientation.lock("landscape");
-    }
-
-  } catch(error) {
-
-    console.log(
-      "يرجى تدوير الهاتف يدوياً للوضع الأفقي"
-    );
-  }
-}
-
-/* ==========================
-   14. بداية اللعبة
-========================== */
-
-document.getElementById("startBtn").addEventListener(
-  "click",async()=>{
-
-    started = true;
-
-    document.body.classList.add("playing");
-
-    await enableLandscape();
-
-    document.getElementById("startScreen").style.display = "none";
-
-    loadStage();
-  }
-);
-
-/* ==========================
-   15. تحديث الكاميرا عند تغيير الشاشة
-========================== */
-
-window.addEventListener("resize",()=>{
-
-  camera.aspect = window.innerWidth/window.innerHeight;
-
-  camera.updateProjectionMatrix();
-
-  renderer.setSize(
-    window.innerWidth,
-    window.innerHeight
-  );
-
-  renderer.setPixelRatio(
-    Math.min(window.devicePixelRatio,1.5)
-  );
+document.getElementById("music").addEventListener("click",()=>{
+ if(musicEnabled)stopMusic();
+ else startMusic();
 });
 
-/* ==========================
-   16. حلقة تشغيل اللعبة
-========================== */
-
-const clock = new THREE.Clock();
-
-function animate() {
-
-  requestAnimationFrame(animate);
-
-  const time = clock.getElapsedTime();
-
-  if(started) {
-
-    if(!finished) {
-      movePlayer();
-    }
-
-    crystals.forEach(crystal=>{
-
-      if(!crystal.userData.collected) {
-
-        crystal.rotation.y += 0.018;
-
-        crystal.position.y =
-          1.2 + Math.sin(
-            time*2+crystal.userData.index
-          )*0.15;
-      }
-    });
-
-    if(portalRing) {
-      portalRing.rotation.z = Math.sin(time)*0.04;
-    }
-
-    updateCamera();
-
-    let closeToCrystal = false;
-
-    for(const crystal of crystals) {
-
-      if(
-        !crystal.userData.collected &&
-        player.position.distanceTo(crystal.position)<2.2
-      ) {
-        closeToCrystal = true;
-      }
-    }
-
-    const nearDoor = player.position.distanceTo(
-      new THREE.Vector3(0,0,-10.8)
-    )<3;
-
-    if(nearDoor) {
-
-      hint.textContent = collected===3
-        ? "اضغط تفاعل لفتح الباب"
-        : "اجمع الذكريات لفتح الباب";
-
-    } else if(closeToCrystal) {
-
-      hint.textContent = "اضغط تفاعل لجمع الذكرى ✦";
-
-    } else {
-
-      hint.textContent = "استكشف المكان وابحث عن الذكريات";
-    }
-
-  } else {
-
-    camera.position.set(0,8,14);
-    camera.lookAt(0,0,0);
+/* الوضع الأفقي */
+async function enableLandscape(){
+ try{
+  if(screen.orientation?.lock){
+   await screen.orientation.lock("landscape");
   }
-
-  renderer.render(scene,camera);
+ }catch(e){
+  console.log("أدر الهاتف يدوياً للوضع الأفقي");
+ }
 }
 
-animate();
-
-</script>
-</body>
-</html>
+/* بداية اللعبة */
+document.getElementById("startBtn").addEventListener("click",async()=>{
+ started=true;
+ document.body.classList.add("playing");
+ await enableLandscape();
+ startMusic();
+ document.getElementById("startScreen").style.display="none";
+ loadStage();
+})
